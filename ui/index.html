@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Processor</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 YouTube Video Processor</h1>
+            <p class="subtitle">Download videos, convert to PDF, and extract content</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" data-tab="youtube">📺 YouTube Video</button>
+            <button class="tab-button" data-tab="video-pdf">🎥 Local Video to PDF</button>
+        </div>
+
+        <!-- YouTube Video Tab (Combined) -->
+        <div class="tab-content active" id="youtube">
+            <div class="form-section">
+                <h2>Process YouTube Video</h2>
+                <p class="section-description">Enter a YouTube URL and choose what you want to download or convert.</p>
+                
+                <div class="form-group">
+                    <label for="yt-url">YouTube Video URL:</label>
+                    <input type="text" id="yt-url" placeholder="https://youtu.be/..." required>
+                    <small>Paste the YouTube video link here</small>
+                </div>
+
+                <div class="options-section">
+                    <h3>What would you like to do?</h3>
+                    <div class="options-grid">
+                        <label class="option-card">
+                            <input type="checkbox" id="opt-download-video" checked>
+                            <div class="option-content">
+                                <span class="option-icon">📥</span>
+                                <span class="option-title">Download Video</span>
+                                <span class="option-desc">Save the video file to your computer</span>
+                            </div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="checkbox" id="opt-download-description" checked>
+                            <div class="option-content">
+                                <span class="option-icon">📝</span>
+                                <span class="option-title">Download Description</span>
+                                <span class="option-desc">Save video description as text file</span>
+                            </div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="checkbox" id="opt-download-transcript" checked>
+                            <div class="option-content">
+                                <span class="option-icon">📄</span>
+                                <span class="option-title">Download Transcript</span>
+                                <span class="option-desc">Save video subtitles/transcript as text</span>
+                            </div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="checkbox" id="opt-convert-pdf">
+                            <div class="option-content">
+                                <span class="option-icon">📑</span>
+                                <span class="option-title">Convert to PDF</span>
+                                <span class="option-desc">Create PDF from video frames</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="save-video-group" style="display: none;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="save-video" checked>
+                        <span>Keep video file after processing</span>
+                        <small>If unchecked, video will be deleted after PDF creation (saves space)</small>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="yt-output">Save to Folder (optional):</label>
+                    <input type="text" id="yt-output" placeholder="Using default downloads folder">
+                    <small>Default folder: <span id="default-path-display">loading...</span></small>
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="processYouTube()">
+                    <span id="btn-text">Start Processing</span>
+                </button>
+
+                <div class="info-box" id="info-box" style="display: none;">
+                    <h4>What will happen:</h4>
+                    <ul id="info-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video to PDF Tab -->
+        <div class="tab-content" id="video-pdf">
+            <div class="form-section">
+                <h2>Convert Local Video File to PDF</h2>
+                <p class="section-description">Select a video file from your computer to convert it to PDF.</p>
+                
+                <div class="form-group">
+                    <label for="video-pdf-path">Video File Path:</label>
+                    <input type="text" id="video-pdf-path" placeholder="C:/path/to/video.mp4" required>
+                    <small>Or use file picker below</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-pdf-file">Select Video File:</label>
+                    <input type="file" id="video-pdf-file" accept="video/*">
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-pdf-output">Save to Folder (optional):</label>
+                    <input type="text" id="video-pdf-output" placeholder="Using default downloads folder">
+                    <small>Default folder: <span id="default-path-video-display">loading...</span></small>
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="processVideoToPDF()">Convert to PDF</button>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section" id="progress-section" style="display: none;">
+            <h3>Processing Progress</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+                <span class="progress-text" id="progress-text">0%</span>
+            </div>
+            <div class="progress-info">
+                <div class="info-item">
+                    <strong>Current Step:</strong>
+                    <span id="current-step">Initializing...</span>
+                </div>
+                <div class="info-item">
+                    <strong>ETA:</strong>
+                    <span id="eta">Calculating...</span>
+                </div>
+                <div class="info-item">
+                    <strong>Elapsed:</strong>
+                    <span id="elapsed">0s</span>
+                </div>
+            </div>
+            <div class="status-messages" id="status-messages"></div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="results-section" style="display: none;">
+            <h3>✅ Processing Complete!</h3>
+            <div class="results-content" id="results-content"></div>
+        </div>
+
+        <!-- Error Section -->
+        <div class="error-section" id="error-section" style="display: none;">
+            <h3>❌ Error</h3>
+            <div class="error-message" id="error-message"></div>
+        </div>
+    </div>
+
+    <script src="/ui/script.js"></script>
+</body>
+</html>
